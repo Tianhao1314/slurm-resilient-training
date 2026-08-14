@@ -1,5 +1,6 @@
 # slurm-resilient-training
 
+[English](README.md) | [简体中文](README.zh-CN.md)
 **Battle-tested patterns for running week-long deep-learning training on shared SLURM clusters with 24-hour walltime caps, competitive queues, and fairshare economics — with zero checkpoint loss.**
 
 These scripts and patterns kept a fleet of concurrent training runs (point-cloud compression research, batch-size-1 workloads, 200–500+ epochs each) alive for weeks on a university GPU cluster where:
