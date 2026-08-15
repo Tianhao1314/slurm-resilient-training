@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2086  # unquoted expansions are intentional (kill-lists, sbatch args)
 # guard.sh — single-writer guard for SLURM run lineages.
 #
 # Problem: relay chains and "upgrade tickets" can both revive the same run.

@@ -1,6 +1,7 @@
 # slurm-resilient-training
 
 [English](README.md) | [简体中文](README.zh-CN.md)
+[![shellcheck](https://github.com/Tianhao1314/slurm-resilient-training/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/Tianhao1314/slurm-resilient-training/actions/workflows/shellcheck.yml)
 **Battle-tested patterns for running week-long deep-learning training on shared SLURM clusters with 24-hour walltime caps, competitive queues, and fairshare economics — with zero checkpoint loss.**
 
 These scripts and patterns kept a fleet of concurrent training runs (point-cloud compression research, batch-size-1 workloads, 200–500+ epochs each) alive for weeks on a university GPU cluster where:
@@ -11,6 +12,24 @@ These scripts and patterns kept a fleet of concurrent training runs (point-cloud
 - login nodes drop SSH sessions, nodes drain for maintenance, and networks hiccup.
 
 Everything here is distilled from real incidents: double-writer corruption, resurrection loops, lost slot auctions, silent daemon stalls. Each pattern exists because something once broke without it.
+
+```mermaid
+sequenceDiagram
+    participant S as Scheduler
+    participant N as Segment N (24h)
+    participant N1 as Segment N+1
+    participant D as Durable storage
+    participant G as Guard daemon
+    N->>S: submit successor (afterany:self)
+    N->>D: sync checkpoints every 15 min
+    Note over N: wall kills segment at 24h
+    S->>N1: dependency fires -> start
+    N1->>D: resume from epoch_last
+    par upgrade path
+        G->>S: fast-partition ticket seated?
+        G->>N1: yes -> cancel old lineage (single writer)
+    end
+```
 
 ---
 

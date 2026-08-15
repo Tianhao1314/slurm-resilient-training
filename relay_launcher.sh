@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2086  # unquoted expansions are intentional (kill-lists, sbatch args)
 #SBATCH --job-name=relay-run
 # relay_launcher.sh — self-chaining SLURM training segment.
 #
