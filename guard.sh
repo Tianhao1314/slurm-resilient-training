@@ -2,7 +2,7 @@
 # shellcheck disable=SC2086  # unquoted expansions are intentional (kill-lists, sbatch args)
 # guard.sh — single-writer guard for SLURM run lineages.
 #
-# Problem: relay chains and "upgrade tickets" can both revive the same run.
+# Problem: relay chains and partition-migration jobs can both revive the same run.
 # If two jobs of one run ever train concurrently they interleave checkpoint
 # writes and silently corrupt the lineage. This daemon enforces the rule
 # "one run, one writer" mechanically.

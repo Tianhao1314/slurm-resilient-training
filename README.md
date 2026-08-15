@@ -54,19 +54,19 @@ The chain self-terminates: each segment checks the current epoch against the tar
 
 Node-local disks vanish with the job. Every K minutes, checkpoints rsync to shared storage (`epoch_last.pth` + an epoch-numbered history); every new segment resumes from `epoch_last`. LR schedules must be **epoch-indexed** (recomputed from the epoch number), never stored optimizer-side only — that is what makes mid-anneal resume across a wall boundary correct.
 
-**Hard-won detail:** a "mother" checkpoint that seeds a new run must be stripped to `{"model": state_dict}` — carrying the parent's epoch counter makes the child think it already finished (we watched a fine-tune exit in 30 s, three times, before finding this).
+**Hard-won detail:** a seed checkpoint used to warm-start a new run must be stripped to `{"model": state_dict}` — carrying the parent's epoch counter makes the child think it already finished (we watched a fine-tune exit in 30 s, three times, before finding this).
 
 ### 3. Single-writer guards — one TAG, one writer, enforced by a daemon
 
-Upgrade tickets (see pattern 4) and relay chains can both revive a run — if two jobs of the same run ever train concurrently, they interleave checkpoint writes and corrupt the lineage (we lost a day of training to this once).
+Partition migration (pattern 4) and relay chains can both revive a run — if two jobs of the same run ever train concurrently, they interleave checkpoint writes and corrupt the lineage (we lost a day of training to this once).
 
 The guard is a **cluster-local** watcher (survives your laptop and SSH session) with a kill-map: *"if ticket X starts running, cancel jobs Y Z."* It declares a ticket gone only after **4 consecutive empty polls** — a single flaky `squeue` must never trigger cleanup.
 
 ➜ [`guard.sh`](guard.sh)
 
-### 4. Upgrade tickets — migrate a live run to a faster partition
+### 4. Live partition migration — move a running job to a faster partition
 
-To move a run from a slow to a fast partition without pausing it: keep it running, queue a second ticket on the target partition, and let the guard kill the old lineage the moment the new ticket seats. Downtime: seconds. The old segment's progress is never lost — the new segment resumes from durable.
+To move a run from a slow to a fast partition without pausing it: keep it running, submit a second pending job on the target partition, and let the guard cancel the old lineage the moment the new job starts. Downtime: seconds. The old segment's progress is never lost — the new segment resumes from durable.
 
 The same mechanic handles **succession**: retiring run A can will its slot to successor B by submitting B with `afterany:<A's job>` before A is cancelled — the freed slot and the eligible successor hit the scheduler in the same instant.
 
@@ -95,7 +95,7 @@ The scripts are templates, not a framework: ~300 lines of plain bash total, no d
 # launch a chained run
 TAG=myrun EPCAP=200 sbatch -p gpu --gres=gpu:1 --time=24:00:00 relay_launcher.sh
 
-# arm a guard: if upgrade ticket 12345 starts, kill old lineage 12300 12301
+# arm a guard: if migration job 12345 starts, cancel the old lineage 12300 12301
 ./guard.sh "12345:12300 12301"
 ```
 
