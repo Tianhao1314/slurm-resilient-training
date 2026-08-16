@@ -4,7 +4,7 @@
 [![shellcheck](https://github.com/Tianhao1314/slurm-resilient-training/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/Tianhao1314/slurm-resilient-training/actions/workflows/shellcheck.yml)
 **Battle-tested patterns for running week-long deep-learning training on shared SLURM clusters with 24-hour walltime caps, competitive queues, and fairshare economics — with zero checkpoint loss.**
 
-These scripts and patterns kept a fleet of concurrent training runs (point-cloud compression research, batch-size-1 workloads, 200–500+ epochs each) alive for weeks on a university GPU cluster where:
+These scripts and patterns kept a fleet of concurrent training runs (point-cloud compression research, small-batch workloads, each running for weeks) alive on a university GPU cluster where:
 
 - every job is hard-killed at a **24 h walltime cap**,
 - freed GPU slots are **re-auctioned instantly** to the highest-priority waiter,
